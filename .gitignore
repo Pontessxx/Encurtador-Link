@@ -5,6 +5,9 @@
 
 # dotenv files
 .env
+.env.*
+# Só o modelo, com valores de exemplo, vai para o repositório.
+!.env.example
 
 # JWT signing keys
 keys/

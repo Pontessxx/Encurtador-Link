@@ -20,6 +20,10 @@ WORKDIR /app
 # (docker-compose / .env / servidor). Sem a variável, o ASP.NET assume Production.
 ENV ASPNETCORE_HTTP_PORTS=8080
 
+# Versão exibida no Swagger. O workflow de release informa o número da branch.
+ARG DOCKER_IMAGE_VERSION=dev
+ENV DOCKER_IMAGE_VERSION=$DOCKER_IMAGE_VERSION
+
 COPY --from=build /app .
 
 EXPOSE 8080

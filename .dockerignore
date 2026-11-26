@@ -9,4 +9,7 @@
 **/Dockerfile*
 **/docker-compose*.yml
 **/.env
+**/.env.*
 graphify-out/
+# Tem senha e secret de desenvolvimento, então não entra na imagem.
+**/appsettings.Development.json
