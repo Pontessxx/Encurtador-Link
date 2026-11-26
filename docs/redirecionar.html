@@ -21,6 +21,9 @@
           <tr><td><span class="status ok">302</span></td><td>Redireciona para a URL original.</td></tr>
           <tr><td><span class="status warn">404</span></td><td>Código não encontrado.</td></tr>
         </table>
+        <h3>Erro no Swagger</h3>
+        <p>No Swagger, essa rota pode mostrar <code>Failed to fetch</code> mesmo funcionando. O Swagger usa <code>fetch</code>, que segue o 302 até o site de destino, e o navegador bloqueia a resposta se esse site não liberar CORS. Mudar o CORS desta API não resolve.</p>
+        <p>Para testar, abra o link curto na barra do navegador ou use o <code>curl</code> sem <code>-L</code> (no PowerShell, <code>curl.exe</code>). O exemplo usa a porta da API local; no Docker, use a do <code>API_PORT</code>.</p>
       </div>
       <div class="code">
         <div class="tabs"><button>cURL</button></div>

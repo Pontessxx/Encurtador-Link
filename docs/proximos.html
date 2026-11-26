@@ -22,11 +22,16 @@
           <li><code>AddInfra</code> é chamado no <code>Program.cs</code>.</li>
           <li>O redirecionamento com 302 foi criado, e a rota <code>GET /v1/list/{shortCode}</code> foi removida.</li>
           <li>Os erros esperados (400 e 404) usam o Result Pattern.</li>
+          <li>O fluxo com o Cassandra foi testado manualmente.</li>
+          <li>Há <a href="rodar.html">testes automatizados</a> para Domain, Application, Infra e WebApi. Eles cobrem validação, gravação, busca, IDs simultâneos e redirecionamento, com o banco simulado.</li>
         </ul>
-        <div class="note">O fluxo com o banco ainda não foi testado. As duas rotas precisam do Cassandra no ar.</div>
+        <div class="note">Os testes automatizados não usam um Cassandra real, então não detectam incompatibilidade entre o CQL e as tabelas.</div>
         <h3>Testar</h3>
         <ul class="checks">
-          <li>Testar gravação, busca, validação, IDs simultâneos e redirecionamento.</li>
+          <li>Criar testes de integração com um Cassandra real (por exemplo, com Testcontainers, que exige Docker), incluindo a conexão do <code>AppDbContext</code>.</li>
+          <li>Testar o CORS, com e sem <code>Cors:AllowedOrigins</code>.</li>
+          <li>Testar o <code>swagger.json</code> e conferir que o Swagger não aparece em produção.</li>
+          <li>Fazer testes de carga.</li>
         </ul>
         <h3>Padrões do código</h3>
         <ul>

@@ -5,4 +5,10 @@
     <Project Path="src/Encurtador.Domain/Encurtador.Domain.csproj" />
     <Project Path="src/Encurtador.Infra/Encurtador.Infra.csproj" />
   </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Encurtador.Application.Tests/Encurtador.Application.Tests.csproj" />
+    <Project Path="test/Encurtador.Domain.Tests/Encurtador.Domain.Tests.csproj" />
+    <Project Path="test/Encurtador.Infra.Tests/Encurtador.Infra.Tests.csproj" />
+    <Project Path="test/Encurtador.WebApi.Tests/Encurtador.WebApi.Tests.csproj" />
+  </Folder>
 </Solution>

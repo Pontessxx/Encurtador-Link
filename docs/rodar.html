@@ -23,15 +23,19 @@
           <tr><td>Tudo no Docker</td><td>porta do <code>API_PORT</code></td></tr>
           <tr><td>API local</td><td><code>http://localhost:5116</code></td></tr>
         </table>
-        <p>Em <code>Development</code>, o Swagger fica em <code>/swagger</code>.</p>
+        <p>Em <code>Development</code>, o Swagger fica em <code>/swagger</code>. Para testar o link curto, veja <a href="redirecionar.html">redirecionar</a>.</p>
+        <h3>Testes automatizados</h3>
+        <p>Cada camada tem um projeto xUnit em <code>test/</code>, como <code>Encurtador.Application.Tests</code>. Eles precisam do SDK do .NET 10, mas não de Docker nem do Cassandra, porque o banco é simulado. Use as abas <em>Testes</em> e <em>Cobertura</em>. A cobertura gera um <code>coverage.cobertura.xml</code> por projeto, em <code>TestResults/</code>.</p>
       </div>
       <div class="code">
-        <div class="tabs"><button>Tudo no Docker</button><button>API local</button></div>
+        <div class="tabs"><button>Tudo no Docker</button><button>API local</button><button>Testes</button><button>Cobertura</button></div>
 <pre><code>cp .env.example .env
 docker compose up --build</code></pre>
 <pre><code>cp .env.example .env
 docker compose up -d cassandra-init
 dotnet run --project src/Encurtador.WebApi</code></pre>
+<pre><code>dotnet test Encurtador.slnx</code></pre>
+<pre><code>dotnet test Encurtador.slnx --collect:"XPlat Code Coverage"</code></pre>
       </div>
     </section>
   </main>

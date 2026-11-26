@@ -1,0 +1,10 @@
+global using Encurtador.Application;
+global using Encurtador.Application.Common;
+global using Encurtador.Application.Interfaces;
+global using Encurtador.Application.Models;
+global using Encurtador.Application.Services;
+global using Encurtador.Domain.Entities;
+global using Encurtador.Domain.Interfaces;
+global using Microsoft.Extensions.DependencyInjection;
+global using NSubstitute;
+global using Xunit;
