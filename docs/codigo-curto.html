@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código curto e ID · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="codigo-curto" class="split">
+      <div class="text">
+        <h2>Código curto e ID</h2>
+        <p>O código nasce de um <strong>número único</strong> (ID), transformado pelo Hashids.</p>
+        <p class="formula">ID <b>125</b> + secret → Hashids → código curto</p>
+        <table>
+          <tr><th></th><th>ID</th><th>Secret (salt)</th></tr>
+          <tr><td>O que é</td><td>Um número</td><td>Um texto</td></tr>
+          <tr><td>Muda a cada URL?</td><td>Sim</td><td>Não</td></tr>
+          <tr><td>Onde fica</td><td>Controlado no banco</td><td>Configuração</td></tr>
+        </table>
+
+        <h3>O que é o ID</h3>
+        <p>É só uma <strong>numeração</strong>, como a senha de uma fila: 1, 2, 3, 4. Cada URL nova pega o próximo número. O usuário não envia esse número.</p>
+        <table>
+          <tr><th>Quem chega</th><th>ID que recebe</th><th>O que é salvo</th></tr>
+          <tr><td>1ª URL</td><td>1</td><td>Hashids(1) + a URL</td></tr>
+          <tr><td>2ª URL</td><td>2</td><td>Hashids(2) + a URL</td></tr>
+          <tr><td>3ª URL</td><td>3</td><td>Hashids(3) + a URL</td></tr>
+        </table>
+
+        <h3>Quem controla a numeração</h3>
+        <p>O Cassandra não numera sozinho. Se a API contar apenas na memória, ao reiniciar ela volta para 1 e repete códigos. Por isso, o número precisa ficar <strong>salvo no banco</strong>.</p>
+
+        <h3>Por que pegar 1.000 de uma vez</h3>
+        <p>Pense em um <strong>talão de senhas</strong>. Em vez de ir ao banco a cada URL, a API pega um talão com 1.000 números e usa um por um.</p>
+        <ol>
+          <li><strong>A API liga.</strong> O banco diz que o próximo número livre é <code>1</code>.</li>
+          <li><strong>Ela pega o talão de 1 a 1000.</strong> No banco, o próximo livre passa a ser <code>1001</code>.</li>
+          <li><strong>Chegam URLs.</strong> A API usa 1, 2, 3, contando na memória.</li>
+          <li><strong>A API reinicia depois do 3.</strong> Ela perde o talão e pega outro, de 1001 a 2000.</li>
+          <li><strong>A próxima URL recebe 1001.</strong> Os números de 4 a 1000 nunca serão usados, e não há problema.</li>
+        </ol>
+        <p class="formula">O banco lembra o próximo talão. A API lembra o próximo número do talão.</p>
+        <h3>E se houver duas APIs?</h3>
+        <p>O banco só entrega o talão se o próximo número ainda for o que a API leu (<code>IF next_id = 1</code>). Se outra API pegou antes, ela lê de novo e tenta o próximo talão.</p>
+        <p>Mesmo na sua solução, com uma API, várias requisições chegam ao mesmo tempo. O <code>SemaphoreSlim</code> faz uma por vez pegar seu número. A classe deve ser registrada como singleton. Se der timeout ao reservar, não use aquele talão: leia e reserve de novo. Nunca reinicie o contador.</p>
+
+        <h3>Tamanho do código</h3>
+        <table>
+          <tr><th>Caracteres</th><th>Combinações em Base62</th></tr>
+          <tr><td>5</td><td>916 milhões</td></tr>
+          <tr><td>6</td><td>56,8 bilhões</td></tr>
+          <tr><td>7</td><td>3,52 trilhões</td></tr>
+        </table>
+        <p>Os valores são aproximados. O Hashids pode gerar códigos um pouco maiores que a Base62 pura.</p>
+        <div class="note">Hashids só disfarça o ID. <strong>Não é criptografia</strong>, então não protege links privados.</div>
+      </div>
+      <div class="code">
+        <div class="tabs"><button>C#</button><button>Instalar</button><button>CQL do contador</button><button>Gerador de ID</button></div>
+<pre><code>// GlobalUsings.cs
+global using HashidsNet;
+
+// no serviço
+// secretKey vem de Hashids:Secret
+var hashids = new Hashids(secretKey);
+
+// id vem do bloco reservado
+string shortCode = hashids.EncodeLong(id);</code></pre>
+<pre><code>dotnet add src/Encurtador.Application package Hashids.net</code></pre>
+<pre><code>CREATE TABLE IF NOT EXISTS id_sequence (
+    name     text PRIMARY KEY,
+    next_id  bigint
+);
+
+-- cria o contador uma única vez
+INSERT INTO id_sequence (name, next_id)
+VALUES ('short_url', 1)
+IF NOT EXISTS;
+
+-- 1. lê (use consistência SERIAL ou LOCAL_SERIAL)
+SELECT next_id FROM id_sequence
+WHERE name = 'short_url';
+
+-- 2. reserva; confira se o resultado foi [applied] = true
+UPDATE id_sequence SET next_id = 1001
+WHERE name = 'short_url'
+IF next_id = 1;</code></pre>
+<pre><code>// registrar como singleton
+public class IdGenerator
+{
+    private const int BlockSize = 1000;
+    private readonly SemaphoreSlim _lock = new(1, 1);
+    private readonly Func&lt;int, Task&lt;long&gt;&gt; _reserveBlock;
+    private long _next;
+    private long _end;
+
+    // reserveBlock executa o CQL e devolve
+    // o primeiro número do bloco reservado
+    public IdGenerator(Func&lt;int, Task&lt;long&gt;&gt; reserveBlock)
+        =&gt; _reserveBlock = reserveBlock;
+
+    public async Task&lt;long&gt; NextAsync()
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            if (_next == _end) // talão acabou
+            {
+                _next = await _reserveBlock(BlockSize);
+                _end = _next + BlockSize;
+            }
+            return _next++;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

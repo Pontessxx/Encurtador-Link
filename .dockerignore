@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/.vscode/
+**/.idea/
+**/*.user
+**/node_modules/
+**/Dockerfile*
+**/docker-compose*.yml
+**/.env
+graphify-out/

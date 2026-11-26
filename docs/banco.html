@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco de dados · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="banco" class="split">
+      <div class="text">
+        <h2>Banco de dados</h2>
+        <p>O projeto usa Cassandra. O motivo e as alternativas estão em <a href="cassandra-postgres.html">Cassandra ou PostgreSQL</a>.</p>
+        <h3>Evite sobrescrever links</h3>
+        <p>Um <code>INSERT</code> comum sobrescreve uma chave que já existe. Use <code>IF NOT EXISTS</code> e confira se a gravação foi aplicada.</p>
+        <p>O arquivo <code>db/01_tables.cql</code> usa uma única cópia dos dados. Isso serve só para desenvolvimento. O usuário padrão <code>cassandra</code>/<code>cassandra</code> também continua ativo.</p>
+      </div>
+      <div class="code">
+        <div class="tabs"><button>Tabela</button><button>Gravar</button></div>
+<pre><code>CREATE TABLE IF NOT EXISTS short_urls (
+    short_code  text PRIMARY KEY,
+    long_url    text,
+    is_custom   boolean,
+    created_at  timestamp
+);</code></pre>
+<pre><code>INSERT INTO short_urls (short_code, long_url, is_custom, created_at)
+VALUES (?, ?, ?, ?)
+IF NOT EXISTS;</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

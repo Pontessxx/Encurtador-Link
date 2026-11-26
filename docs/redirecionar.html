@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redirecionar · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="redirecionar" class="split">
+      <div class="text">
+        <h2>Redirecionar</h2>
+        <p class="route"><b class="verb get">GET</b> <code>/{shortCode}</code></p>
+        <p>Busca o código e manda o navegador para a URL original. A rota ainda será criada, e fica sem <code>/v1</code> para o link ser mais curto.</p>
+        <h3>Respostas</h3>
+        <table>
+          <tr><th>Status</th><th>Quando</th></tr>
+          <tr><td><span class="status ok">302</span></td><td>Redireciona para a URL original.</td></tr>
+          <tr><td><span class="status warn">404</span></td><td>Código não encontrado.</td></tr>
+        </table>
+      </div>
+      <div class="code">
+        <div class="tabs"><button>cURL</button></div>
+<pre><code>curl -i http://localhost:5116/abc123</code></pre>
+        <p class="caption">Exemplo de resposta</p>
+<pre class="static"><code>HTTP/1.1 302 Found
+Location: https://example.com/artigo</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

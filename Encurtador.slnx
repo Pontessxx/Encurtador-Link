@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Encurtador.WebApi/Encurtador.WebApi.csproj" />
+    <Project Path="src/Encurtador.Application/Encurtador.Application.csproj" />
+    <Project Path="src/Encurtador.Domain/Encurtador.Domain.csproj" />
+    <Project Path="src/Encurtador.Infra/Encurtador.Infra.csproj" />
+  </Folder>
+</Solution>

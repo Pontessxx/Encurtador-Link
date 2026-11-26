@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cassandra ou PostgreSQL · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="cassandra-postgres">
+      <div class="text">
+        <h2>Cassandra ou PostgreSQL</h2>
+        <p>Os dois conseguem guardar e buscar links. A escolha depende principalmente do volume, da disponibilidade desejada e de quanto você aceita operar.</p>
+
+        <h3>Por que e quando usar PostgreSQL</h3>
+        <ul>
+          <li>É mais simples para começar: um servidor atende bem muitos projetos.</li>
+          <li>Gera IDs sozinho com <code>sequence</code>, sem precisar criar a reserva de blocos.</li>
+          <li>Garante código único com <code>PRIMARY KEY</code>.</li>
+          <li>Facilita relatórios, filtros e relações, como usuários e seus links.</li>
+          <li>Também pode ter alta disponibilidade, com réplicas e troca automática do servidor principal, usando ferramentas adicionais ou um serviço gerenciado.</li>
+        </ul>
+        <p><strong>Use até</strong> um servidor principal atender às gravações, ao tamanho dos dados e ao tempo de resposta esperado. Antes de trocar de banco, avalie índices, mais recursos no servidor, particionamento, cache e réplicas de leitura. Réplicas de leitura não aumentam a capacidade de gravação.</p>
+
+        <h3>Por que e quando usar Cassandra</h3>
+        <ul>
+          <li>Distribui dados e gravações entre vários nós.</li>
+          <li>Não depende de um único servidor principal.</li>
+          <li>Funciona bem com buscas por chave, como <code>short_code</code>.</li>
+          <li>Pode replicar dados entre data centers.</li>
+        </ul>
+        <p><strong>Passa a fazer sentido quando</strong> os testes e as projeções mostram que um servidor principal não atende, ou quando é necessário aceitar gravações em vários nós ou data centers.</p>
+        <p><strong>Deixa de compensar quando</strong> o volume é pequeno, a equipe não consegue operar um cluster ou o sistema passa a depender de joins e buscas variadas. Com um só nó, você não ganha alta disponibilidade nem distribuição dos dados.</p>
+
+        <h3>Valores de exemplo</h3>
+        <p>Cenários com 10 leituras por gravação, 100 bytes por URL e 10 anos. Eles <strong>não são metas do projeto</strong>.</p>
+        <table>
+          <tr><th>URLs por dia</th><th>Gravações/s</th><th>Leituras/s</th><th>Registros</th><th>Dados</th><th>Mínimo Base62</th><th>Ponto de partida</th></tr>
+          <tr><td>100 mil</td><td>1,16</td><td>11,6</td><td>365 milhões</td><td>36,5 GB</td><td>5</td><td>PostgreSQL</td></tr>
+          <tr><td>1 milhão</td><td>11,6</td><td>116</td><td>3,65 bilhões</td><td>365 GB</td><td>6</td><td>PostgreSQL, com teste de carga</td></tr>
+          <tr><td>100 milhões</td><td>1.157</td><td>11.574</td><td>365 bilhões</td><td>36,5 TB</td><td>7</td><td>Cassandra é forte candidato</td></tr>
+        </table>
+        <p>Os valores são médias, sem picos. “Dados” considera uma cópia, sem índices ou sobrecarga. Com três cópias, o último cenário teria pelo menos 109,5 TB antes desses extras e sem considerar compressão.</p>
+        <div class="note">Não existe um número fixo para trocar de banco. A indicação da tabela é um ponto de partida e deve ser confirmada com testes no hardware escolhido.</div>
+
+        <h3>Custos</h3>
+        <p>PostgreSQL e Apache Cassandra são de código aberto, sem cobrança de licença. Há custos com servidores, disco, backup, rede, monitoramento e operação. Serviços gerenciados têm preços próprios, que variam por fornecedor e uso. Veja uma estimativa em <a href="custos.html">Custos</a>.</p>
+        <table>
+          <tr><th>Item</th><th>PostgreSQL</th><th>Cassandra</th></tr>
+          <tr><td>Começo simples</td><td>1 servidor</td><td>1 nó para desenvolvimento</td></tr>
+          <tr><td>Alta disponibilidade</td><td>Principal, réplica e controle de troca</td><td>Em geral, 3 ou mais nós com 3 cópias</td></tr>
+          <tr><td>Operação em pequeno volume</td><td>Tende a ser menor</td><td>Tende a ser maior</td></tr>
+          <tr><td>Crescimento das gravações</td><td>Distribuir entre servidores exige uma solução adicional</td><td>Distribuição faz parte do banco</td></tr>
+        </table>
+
+        <h3>E neste projeto?</h3>
+        <p>A solução atual usa <strong>Cassandra com um nó</strong>. Ela serve para desenvolver e aprender o modelo, mas não entrega os ganhos de um cluster. Se o volume esperado for pequeno, PostgreSQL é a opção mais simples. Cassandra se justifica se o objetivo for praticar um system design de grande escala ou se as metas futuras exigirem distribuição.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

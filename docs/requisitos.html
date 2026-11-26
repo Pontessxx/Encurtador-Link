@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requisitos e estimativas · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="requisitos">
+      <div class="text">
+        <h2>Requisitos e estimativas</h2>
+        <h3>O que o sistema faz</h3>
+        <table>
+          <tr><th>ID</th><th>Requisito</th></tr>
+          <tr><td>RF01</td><td><strong>Encurtar:</strong> dada uma URL longa, retornar uma mais curta.</td></tr>
+          <tr><td>RF02</td><td><strong>Redirecionar:</strong> dada uma URL curta, levar à URL original.</td></tr>
+        </table>
+        <h3>Como o sistema deve se comportar</h3>
+        <table>
+          <tr><th>ID</th><th>Requisito</th></tr>
+          <tr><td>RNF01</td><td>Suportar <b class="todo">X milhões</b> de URLs novas por dia.</td></tr>
+          <tr><td>RNF02</td><td>Gerar a URL mais curta possível.</td></tr>
+          <tr><td>RNF03</td><td>Usar somente números (0-9) e letras (a-z, A-Z).</td></tr>
+          <tr><td>RNF04</td><td>Considerar <b class="todo">Y</b> leituras para cada <b class="todo">X</b> gravações.</td></tr>
+          <tr><td>RNF05</td><td>Considerar URLs com média de <b class="todo">X bytes</b>.</td></tr>
+          <tr><td>RNF06</td><td>Guardar as URLs por no mínimo <b class="todo">X anos</b>.</td></tr>
+          <tr><td>RNF07</td><td>Ter alta disponibilidade. A <a href="arquitetura.html">solução atual</a> ainda não atende.</td></tr>
+        </table>
+        <p>Os valores destacados ainda serão definidos.</p>
+        <h3>Estimativas</h3>
+        <table>
+          <tr><th>O que calcular</th><th>Fórmula</th></tr>
+          <tr><td>Gravações por segundo</td><td>URLs por dia ÷ 86.400</td></tr>
+          <tr><td>Leituras por segundo</td><td>gravações/s × leituras por gravação</td></tr>
+          <tr><td>Registros</td><td>URLs por dia × 365 × anos</td></tr>
+          <tr><td>Armazenamento</td><td>registros × bytes por URL</td></tr>
+        </table>
+        <p>São médias, sem picos. O armazenamento não inclui réplicas, índices, outras colunas, compressão nem o espaço extra do banco.</p>
+        <div class="note"><strong>Até onde usar o PostgreSQL:</strong> guardando 100 bytes por URL durante 10 anos, comece com ele até cerca de <strong>2,7 milhões de URLs novas por dia</strong> (32 gravações por segundo). A partir daí, teste e compare com o Cassandra.</div>
+        <table>
+          <tr><th>URLs novas por dia</th><th>Gravações/s</th><th>Dados em 10 anos</th><th>O que fazer</th></tr>
+          <tr><td>100 mil</td><td>1,16</td><td>36,5 GB</td><td>PostgreSQL</td></tr>
+          <tr><td>1 milhão</td><td>11,6</td><td>365 GB</td><td>PostgreSQL, com teste de carga</td></tr>
+          <tr><td><strong>2,7 milhões</strong></td><td><strong>32</strong></td><td><strong>cerca de 1 TB</strong></td><td><strong>Ponto de atenção</strong></td></tr>
+          <tr><td>10 milhões</td><td>116</td><td>3,65 TB</td><td>Avaliar Cassandra</td></tr>
+          <tr><td>100 milhões</td><td>1.157</td><td>36,5 TB</td><td>Avaliar Cassandra</td></tr>
+        </table>
+        <p>O alerta vale quando passar de <strong>um</strong> destes pontos:</p>
+        <ul>
+          <li><strong>Mais de 1 TB de dados:</strong> com 10 anos guardados, acontece perto de 2,7 milhões de URLs por dia. Com 1 ano, só perto de 27 milhões.</li>
+          <li><strong>Mais de 1.000 gravações por segundo:</strong> cerca de 86 milhões de URLs por dia.</li>
+        </ul>
+        <p><strong>Não é o limite do PostgreSQL.</strong> É uma regra de partida desta documentação. Conforme o servidor, os picos e as leituras, ele pode ir além ou ter problemas antes. Antes de trocar, veja o que <a href="cassandra-postgres.html">dá para melhorar nele</a>. Esses números também não valem para o VPS KVM 1, que tem só 50 GB de disco e não teve a capacidade testada.</p>
+        <form class="calc" id="calc">
+          <p><strong>Calculadora.</strong> Os números iniciais são só um exemplo.</p>
+          <div class="fields">
+            <label>URLs por dia<input name="urls" type="text" inputmode="numeric" autocomplete="off" maxlength="19" value="100.000.000"></label>
+            <label>Leituras por gravação<input name="ratio" type="number" min="0" step="any" value="10"></label>
+            <label>Bytes por URL<input name="bytes" type="number" min="0" step="any" value="100"></label>
+            <label>Anos guardados<input name="years" type="number" min="0" step="any" value="10"></label>
+          </div>
+          <dl>
+            <dt>Gravações por segundo</dt><dd><output name="writes"></output></dd>
+            <dt>Leituras por segundo</dt><dd><output name="reads"></output></dd>
+            <dt>Registros</dt><dd><output name="records"></output></dd>
+            <dt>Armazenamento</dt><dd><output name="storage"></output></dd>
+            <dt>Mínimo em Base62</dt><dd><output name="minlen"></output></dd>
+          </dl>
+          <div class="advice">
+            <span>Banco sugerido</span>
+            <output name="db"></output>
+            <p><output name="why"></output></p>
+            <small>É uma regra de partida desta documentação, que considera só o volume, sem picos nem alta disponibilidade. <a href="cassandra-postgres.html">Compare os bancos</a> ou <a href="custos.html">veja os custos</a>.</small>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

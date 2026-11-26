@@ -1,0 +1,51 @@
+# API + Cassandra.
+# Uso: docker compose up --build   (valores vêm do .env; veja .env.example)
+
+services:
+  cassandra:
+    image: cassandra:5
+    # A imagem vem sem autenticação; ativa o login por senha antes de iniciar.
+    command: ["bash", "-c", "sed -i 's/AllowAllAuthenticator/PasswordAuthenticator/' /etc/cassandra/cassandra.yaml && exec docker-entrypoint.sh cassandra -f"]
+    ports:
+      - "${CASSANDRA_PORT:-9042}:9042"
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      # cassandra/cassandra é o superusuário padrão do Cassandra.
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p cassandra -e 'DESCRIBE KEYSPACES'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  # Cria o usuário da API, roda o script CQL e encerra.
+  cassandra-init:
+    image: cassandra:5
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    environment:
+      CASSANDRA_USER: ${CASSANDRA_USER}
+      CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
+    volumes:
+      - ./db:/db:ro
+    command:
+      - bash
+      - -c
+      - |
+        cqlsh cassandra -u cassandra -p cassandra -e "CREATE ROLE IF NOT EXISTS '$$CASSANDRA_USER' WITH PASSWORD = '$$CASSANDRA_PASSWORD' AND LOGIN = true;" &&
+        cqlsh cassandra -u cassandra -p cassandra -f /db/01_tables.cql
+
+  api:
+    build: .
+    depends_on:
+      cassandra-init:
+        condition: service_completed_successfully
+    ports:
+      - "${API_PORT}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__Default: "Contact Points=cassandra;Port=9042;Default Keyspace=${CASSANDRA_KEYSPACE};Username=${CASSANDRA_USER};Password=${CASSANDRA_PASSWORD}"
+
+volumes:
+  cassandra-data:

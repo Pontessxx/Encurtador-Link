@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custos · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="custos">
+      <div class="text">
+        <h2>Custos</h2>
+        <p class="lead">Quanto fica, aproximadamente, cada solução própria e o Bitly.</p>
+        <div class="summary">
+          <article>
+            <h4>API + PostgreSQL</h4>
+            <p class="price">R$ 59,99<span>por mês</span></p>
+            <p>R$ 29,99 na promoção</p>
+            <small>Hostinger KVM 1, 1 servidor</small>
+          </article>
+          <article>
+            <h4>API + Cassandra</h4>
+            <p class="price">R$ 77,99<span>por mês</span></p>
+            <p>R$ 42,99 na promoção</p>
+            <small>Hostinger KVM 2, 1 servidor. É a minha solução</small>
+          </article>
+          <article>
+            <h4>Bitly Core</h4>
+            <p class="price">R$ 59,01<span>por mês</span></p>
+            <p>R$ 708,16 cobrados por ano</p>
+            <small>Plano pago de entrada, 100 links por mês</small>
+          </article>
+        </div>
+        <table>
+          <tr><th>Solução</th><th>Por mês</th><th>Por ano</th><th>Links por mês</th></tr>
+          <tr><td><strong>API + PostgreSQL</strong></td><td>R$ 59,99</td><td>R$ 719,88</td><td>Depende do servidor (não testado)</td></tr>
+          <tr><td><strong>API + Cassandra</strong></td><td>R$ 77,99</td><td>R$ 935,88</td><td>Depende do servidor (não testado)</td></tr>
+          <tr><td><strong>Bitly Core</strong></td><td>R$ 59,01</td><td>R$ 708,16</td><td>100</td></tr>
+          <tr><td><strong>Bitly Growth</strong></td><td>R$ 171,14</td><td>R$ 2.053,65</td><td>500</td></tr>
+          <tr><td><strong>Bitly Premium</strong></td><td>R$ 1.174,36</td><td>R$ 14.092,30</td><td>3.000</td></tr>
+        </table>
+        <p>Nas soluções próprias, o valor principal é o da <strong>renovação</strong>. A promoção exige 24 meses pagos de uma vez. Um domínio .com.br soma R$ 64,99 por ano na renovação. No Bitly, o valor por mês é o equivalente da cobrança anual. Há também o plano grátis, com anúncios e 5 links por mês.</p>
+        <p>Preços consultados em <strong>25/11/2026</strong>. Valores em dólar usam US$ 1 = R$ 5,9013, sem IOF ou taxas do cartão. Impostos não foram calculados. Confira o preço final antes de contratar.</p>
+
+        <h3>Hostinger (VPS), sem load balancer</h3>
+        <table>
+          <tr><th></th><th>Com PostgreSQL</th><th>Com Cassandra (minha solução)</th></tr>
+          <tr><td>Plano</td><td>KVM 1: 1 vCPU, 4 GB, 50 GB</td><td>KVM 2: 2 vCPU, 8 GB, 100 GB</td></tr>
+          <tr><td>Promoção, por mês</td><td><strong>R$ 29,99</strong></td><td><strong>R$ 42,99</strong></td></tr>
+          <tr><td>Pago de uma vez (24 meses)</td><td>R$ 719,76</td><td>R$ 1.031,76</td></tr>
+          <tr><td>Renovação, por mês</td><td>R$ 59,99</td><td>R$ 77,99</td></tr>
+          <tr><td>Renovação × 12 meses</td><td>R$ 719,88</td><td>R$ 935,88</td></tr>
+          <tr><td>Backup semanal</td><td>Incluído</td><td>Incluído</td></tr>
+        </table>
+        <p>A página mostrava uma promoção de Black Friday. O preço promocional exige <strong>24 meses pagos antecipadamente</strong>, com renovação automática.</p>
+        <div class="note">A diferença vem do <strong>tamanho do servidor</strong>, não de licença: os dois bancos são gratuitos. Usar 4 GB para API + PostgreSQL é uma suposição para pouco volume, ainda sem teste. O KVM 2 atende ao mínimo de CPU e RAM indicado para o Cassandra, mas a API divide esses recursos.</div>
+        <p>O código atual está configurado para Cassandra. A opção PostgreSQL é uma simulação: exige ajustar o <code>docker-compose.yml</code>, o acesso ao banco e o script das tabelas.</p>
+
+        <h3>PostgreSQL na DigitalOcean</h3>
+        <table>
+          <tr><th>Cenário</th><th>US$/mês</th><th>R$/mês</th></tr>
+          <tr><td>Por sua conta: API + banco em 4 GiB, com backup semanal</td><td>28,80</td><td>R$ 169,96</td></tr>
+          <tr><td>Gerenciado de 1 GiB + API em 2 GiB</td><td>27,15</td><td>R$ 160,22</td></tr>
+          <tr><td>Gerenciado de 4 GiB + API em 2 GiB</td><td>72,90</td><td>R$ 430,20</td></tr>
+          <tr><td>Comparação: Cassandra em 8 GiB, com a API e backup semanal</td><td>57,60</td><td>R$ 339,91</td></tr>
+        </table>
+        <p>No banco gerenciado, a empresa cuida de parte da operação. A página não informou claramente a quantidade de nós dessa tabela; estes cenários não presumem alta disponibilidade. Backup da API e armazenamento extra não estão incluídos nas linhas gerenciadas.</p>
+
+        <h3>Alta disponibilidade, por sua conta (DigitalOcean)</h3>
+        <table>
+          <tr><th>Item</th><th>PostgreSQL (US$)</th><th>Cassandra (US$)</th></tr>
+          <tr><td>2 APIs de 2 GiB</td><td>24,00</td><td>24,00</td></tr>
+          <tr><td>Servidores do banco</td><td>2 × 4 GiB: 48,00</td><td>3 × 8 GiB: 144,00</td></tr>
+          <tr><td>Servidor de 1 GiB para ajudar na troca do principal</td><td>6,00</td><td>não usado</td></tr>
+          <tr><td>Load balancer, 2 nós</td><td>24,00</td><td>24,00</td></tr>
+          <tr><td>Backup semanal dos servidores com dados</td><td>9,60</td><td>28,80</td></tr>
+          <tr><td><strong>Total por mês</strong></td><td><strong>111,60 · R$ 658,59</strong></td><td><strong>220,80 · R$ 1.303,01</strong></td></tr>
+        </table>
+        <p>São estimativas sem teste de capacidade. No PostgreSQL, é preciso configurar replicação, troca automática e o direcionamento da API ao novo principal; um servidor extra sozinho não faz isso. Backup do servidor não substitui o plano de backup do banco.</p>
+
+        <h3>Certificado HTTPS</h3>
+        <ul>
+          <li><strong>Let's Encrypt:</strong> o certificado custa R$ 0.</li>
+          <li><strong>Hostinger:</strong> a página consultada oferece SSL grátis nos planos de hospedagem de site. <strong>Não informa que isso se aplica ao VPS</strong> e não mostra preço de certificado avulso.</li>
+          <li><strong>No VPS:</strong> considere Let's Encrypt com renovação automática, usando Caddy ou Certbot. Ainda é preciso configurar.</li>
+          <li><strong>Validade:</strong> o cronograma anunciado reduz o padrão de 90 para 64 dias em 10/02/2027 e para 45 dias em 16/02/2028. Não dependa de renovação manual.</li>
+        </ul>
+
+        <h3>Domínio na Hostinger</h3>
+        <table>
+          <tr><th>Domínio</th><th>Promoção</th><th>Condição</th><th>Renovação por ano</th></tr>
+          <tr><td>.com.br</td><td>R$ 1,00 no 1º ano</td><td>Prazo de 3 anos</td><td>R$ 64,99</td></tr>
+          <tr><td>.com</td><td>R$ 0,01 no 1º ano</td><td>Prazo de 3 anos</td><td>R$ 94,99</td></tr>
+        </table>
+        <p>O preço promocional não é o total dos três anos. A mesma página também anuncia .com por R$ 32,99 para um ano a novos clientes: confira no carrinho. Os planos VPS anunciam domínio grátis por um ano, mas confirme quais extensões participam.</p>
+
+        <h3>Comparação com o Bitly</h3>
+        <table>
+          <tr><th>Plano</th><th>Equivalente mensal</th><th>Cobrança anual</th><th>Links por mês</th><th>Histórico de cliques</th></tr>
+          <tr><td>Free, com anúncios</td><td>R$ 0</td><td>R$ 0</td><td>5</td><td>Não incluído</td></tr>
+          <tr><td>Core</td><td>US$ 10 · R$ 59,01</td><td>US$ 120 · R$ 708,16</td><td>100</td><td>30 dias</td></tr>
+          <tr><td>Growth</td><td>US$ 29 · R$ 171,14</td><td>US$ 348 · R$ 2.053,65</td><td>500</td><td>120 dias</td></tr>
+          <tr><td>Premium</td><td>US$ 199 · R$ 1.174,36</td><td>US$ 2.388 · R$ 14.092,30</td><td>3.000</td><td>1 ano</td></tr>
+          <tr><td>Enterprise</td><td colspan="2">Sob consulta</td><td>Personalizado</td><td>Personalizado</td></tr>
+        </table>
+        <p>No cenário de exemplo de 100 mil URLs por dia, são cerca de <strong>3 milhões por mês</strong>, mil vezes o limite de links do Premium. Pelo limite publicado, seria preciso consultar o Enterprise. O Premium equivale a cerca de 100 links por dia.</p>
+        <p><strong>Não são produtos iguais.</strong> O Bitly oferece, conforme o plano, QR Codes, estatísticas e páginas. Esta API ainda não oferece esses recursos nem está pronta. A hospedagem própria também não inclui o seu tempo de desenvolvimento, segurança, suporte e operação. VPS mais barato não significa suportar o mesmo volume.</p>
+
+        <h3>Ferramentas</h3>
+        <table>
+          <tr><th>Item</th><th>Custo</th></tr>
+          <tr><td>.NET, Cassandra, PostgreSQL, Hashids.net e Swagger</td><td>Sem cobrança de licença</td></tr>
+          <tr><td>Docker Engine no Linux</td><td>Sem cobrança</td></tr>
+          <tr><td>Docker Desktop</td><td>Grátis para uso pessoal, educação, open source não comercial e empresas com menos de 250 funcionários <strong>e</strong> menos de US$ 10 milhões de receita anual. Governo e outros usos exigem assinatura: a partir de US$ 9 por usuário ao mês na cobrança anual.</td></tr>
+        </table>
+        <p>Na sua máquina: <strong>R$ 0 em licenças e hospedagem</strong> quando o uso do Docker for gratuito, sem contar computador, energia e internet.</p>
+        <p>Monitoramento, logs, armazenamento extra, tráfego excedente e tempo de operação não foram incluídos nas estimativas.</p>
+
+        <h3>Fontes</h3>
+        <ul>
+          <li><a href="https://www.hostinger.com/br/servidor-vps">Hostinger VPS</a>, <a href="https://www.hostinger.com/br/certificado-ssl">SSL</a> e <a href="https://www.hostinger.com/br/registro-de-dominio">domínios</a></li>
+          <li><a href="https://bitly.com/pages/pricing">Planos do Bitly</a></li>
+          <li><a href="https://letsencrypt.org/docs/faq/">Let's Encrypt</a> e <a href="https://letsencrypt.org/2025/12/02/from-90-to-45">mudança de validade</a></li>
+          <li><a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean: servidores</a>, <a href="https://www.digitalocean.com/pricing/managed-databases">bancos gerenciados</a> e <a href="https://docs.digitalocean.com/products/networking/load-balancers/details/pricing/">load balancer</a></li>
+          <li><a href="https://www.docker.com/pricing/">Docker: planos</a> e <a href="https://docs.docker.com/subscription/desktop-license/">licença</a></li>
+          <li><a href="https://cassandra.apache.org/doc/latest/cassandra/managing/operating/hardware.html">Cassandra: hardware</a></li>
+          <li><a href="https://api.frankfurter.dev/v1/latest?from=USD&amp;to=BRL">Frankfurter: câmbio mais recente</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

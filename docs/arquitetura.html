@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arquitetura · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="arquitetura">
+      <div class="text">
+        <h2>Arquitetura</h2>
+        <h3>Minha solução</h3>
+        <p>É a que está sendo desenvolvida: <strong>sem load balancer</strong>, com uma API e um nó do Cassandra, como no <code>docker-compose.yml</code>.</p>
+        <figure><svg class="diagram" viewBox="0 0 720 100" role="img" aria-label="Minha solução: o cliente acessa uma API, que usa um nó do Cassandra"><rect x="10" y="22" width="180" height="56" rx="10"/><text x="100" y="46">Cliente</text><text class="sub" x="100" y="65">navegador</text><rect x="270" y="22" width="180" height="56" rx="10"/><text x="360" y="46">API</text><text class="sub" x="360" y="65">.NET 10</text><rect x="530" y="22" width="180" height="56" rx="10"/><text x="620" y="46">Cassandra</text><text class="sub" x="620" y="65">1 nó</text><path class="edge" d="M190 50H268" marker-end="url(#seta)"/><path class="edge" d="M450 50H528" marker-end="url(#seta)"/></svg></figure>
+        <ul>
+          <li>É mais simples de rodar e manter.</li>
+          <li>Se a API ou o banco cair, o sistema para. Por isso, ela <strong>não atende à alta disponibilidade</strong> (RNF07).</li>
+        </ul>
+        <h3>Alternativa com PostgreSQL</h3>
+        <p>Também sem load balancer: a API aponta para um servidor PostgreSQL. É uma opção em avaliação, e o código atual ainda está configurado para Cassandra.</p>
+        <figure><svg class="diagram" viewBox="0 0 720 100" role="img" aria-label="Alternativa: o cliente acessa a API, que aponta para um servidor PostgreSQL"><rect x="10" y="22" width="180" height="56" rx="10"/><text x="100" y="46">Cliente</text><text class="sub" x="100" y="65">navegador</text><rect x="270" y="22" width="180" height="56" rx="10"/><text x="360" y="46">API</text><text class="sub" x="360" y="65">.NET 10</text><rect x="530" y="22" width="180" height="56" rx="10"/><text x="620" y="46">PostgreSQL</text><text class="sub" x="620" y="65">1 servidor, porta 5432</text><path class="edge" d="M190 50H268" marker-end="url(#seta)"/><path class="edge" d="M450 50H528" marker-end="url(#seta)"/></svg></figure>
+        <ul>
+          <li>O fluxo de encurtar e redirecionar é o mesmo.</li>
+          <li>O ID pode vir de uma <code>sequence</code> do PostgreSQL, sem a reserva de blocos. Depois, ele passa pelo Hashids.</li>
+          <li>Se a API ou o banco cair, o sistema para. Também não atende ao RNF07.</li>
+        </ul>
+        <h3>Como a API aponta para o PostgreSQL</h3>
+        <p>A <code>WebApi</code> já referencia o pacote do Npgsql, e o método <code>AddInfra</code> já recebe a configuração do banco. Ainda faltam o <code>AppDbContext</code>, o repositório e a tabela.</p>
+        <div class="code inline">
+          <div class="tabs"><button>Program.cs</button><button>Rodando local</button><button>No Docker</button><button>Tabela</button></div>
+<pre><code>// antes de builder.Build()
+builder.Services.AddInfra(options =&gt;
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default")));</code></pre>
+<pre><code>"ConnectionStrings": {
+  "Default": "Host=localhost;Port=5432;Database=encurtador;Username=encurtador;Password=sua_senha"
+}</code></pre>
+<pre><code># no serviço api, "postgres" é o nome do serviço do banco
+environment:
+  ConnectionStrings__Default: "Host=postgres;Port=5432;Database=encurtador;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"</code></pre>
+<pre><code>CREATE SEQUENCE short_url_id_seq;
+
+CREATE TABLE short_urls (
+    short_code  text PRIMARY KEY,
+    long_url    text NOT NULL,
+    is_custom   boolean NOT NULL,
+    created_at  timestamptz NOT NULL
+);
+
+-- pega o ID antes de gerar o código
+SELECT nextval('short_url_id_seq');</code></pre>
+        </div>
+        <p>A aba <em>No Docker</em> mostra só a conexão. Também é preciso adicionar o serviço <code>postgres</code> ao Compose e ajustar a dependência da API, que hoje espera o Cassandra.</p>
+        <h3>Solução proposta para alta disponibilidade</h3>
+        <p>É uma evolução possível e não faz parte da implementação atual.</p>
+        <figure><svg class="diagram" viewBox="0 0 720 220" role="img" aria-label="Cliente, balanceador, duas instâncias da API e Cassandra com três réplicas"><defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs><rect x="10" y="82" width="110" height="56" rx="10"/><text x="65" y="106">Cliente</text><text class="sub" x="65" y="125">navegador</text><rect x="170" y="82" width="140" height="56" rx="10"/><text x="240" y="106">Balanceador</text><text class="sub" x="240" y="125">divide os acessos</text><rect x="370" y="32" width="130" height="56" rx="10"/><text x="435" y="56">API 1</text><text class="sub" x="435" y="75">.NET</text><rect x="370" y="132" width="130" height="56" rx="10"/><text x="435" y="156">API 2</text><text class="sub" x="435" y="175">.NET</text><rect x="570" y="82" width="140" height="56" rx="10"/><text x="640" y="106">Cassandra</text><text class="sub" x="640" y="125">3 cópias dos dados</text><path class="edge" d="M120 110H168" marker-end="url(#seta)"/><path class="edge" d="M310 100L368 64" marker-end="url(#seta)"/><path class="edge" d="M310 120L368 156" marker-end="url(#seta)"/><path class="edge" d="M500 60L568 98" marker-end="url(#seta)"/><path class="edge" d="M500 160L568 122" marker-end="url(#seta)"/></svg></figure>
+        <p>A ideia é não depender de uma única peça:</p>
+        <ul>
+          <li><strong>API:</strong> pelo menos duas cópias. Se uma cair, a outra atende. O balanceador também precisa de redundância.</li>
+          <li><strong>Banco:</strong> três ou mais nós, com três cópias de cada dado (<code>NetworkTopologyStrategy</code>).</li>
+          <li><strong>Consistência:</strong> <code>LOCAL_QUORUM</code> precisa de 2 das 3 cópias, então uma pode falhar.</li>
+        </ul>
+        <h3>Comparação</h3>
+        <table>
+          <tr><th></th><th>Minha solução</th><th>Proposta</th></tr>
+          <tr><td>Load balancer</td><td>Não</td><td>Sim, com redundância</td></tr>
+          <tr><td>API</td><td>1 instância</td><td>2 ou mais</td></tr>
+          <tr><td>Cassandra</td><td>1 nó, 1 cópia dos dados</td><td>3 ou mais nós, 3 cópias</td></tr>
+          <tr><td>Alta disponibilidade</td><td>Não</td><td>É o objetivo</td></tr>
+        </table>
+        <p>A reserva de blocos de IDs funciona nas duas.</p>
+        <h3>Camadas do código</h3>
+        <table>
+          <tr><th>Projeto</th><th>O que fica nele</th><th>Depende de</th></tr>
+          <tr><td><code>WebApi</code></td><td>Controllers, Swagger, CORS e versões</td><td>Application, Infra</td></tr>
+          <tr><td><code>Application</code></td><td>Regras do encurtador</td><td>Domain</td></tr>
+          <tr><td><code>Infra</code></td><td>Acesso ao banco</td><td>Application</td></tr>
+          <tr><td><code>Domain</code></td><td><code>ShortUrl</code> e <code>IShortUrl</code></td><td>nenhum</td></tr>
+        </table>
+        <p>Assim, a regra de negócio não conhece os detalhes do banco, o que facilita testar e trocar partes. Em troca, o projeto tem mais arquivos.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Próximos passos · Encurtador Docs</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main>
+    <section id="proximos">
+      <div class="text">
+        <h2>Próximos passos</h2>
+        <h3>1. Fazer compilar</h3>
+        <ul class="checks">
+          <li>Completar os tipos que faltam em <code>IShortUrl</code>.</li>
+          <li>Implementar os métodos no <code>ShortUrlRepository</code>.</li>
+          <li>Criar ou substituir <code>AppDbContext</code>, <code>ErrorResponse</code>, <code>InvalidUrlException</code>, <code>ShortUrlNotFoundException</code> e o que usa o namespace <code>Handlers</code>.</li>
+        </ul>
+        <h3>2. Conectar o banco</h3>
+        <ul class="checks">
+          <li>Usar um driver do Cassandra, como o <code>CassandraCSharpDriver</code>, no lugar do que é relacional ou do PostgreSQL.</li>
+          <li>Chamar <code>AddInfra</code> no <code>Program.cs</code>.</li>
+        </ul>
+        <h3>3. Criar as funções</h3>
+        <ul class="checks">
+          <li>Gerar o ID, usar o Hashids e salvar em <code>ShortenAsync</code>.</li>
+          <li>Criar o redirecionamento com 302, aproveitando a busca por código.</li>
+          <li>Remover a rota <code>GET /v1/list/{shortCode}</code>.</li>
+          <li>Tratar os erros 400, 404 e 500.</li>
+          <li>Testar validação, IDs simultâneos e redirecionamento.</li>
+        </ul>
+        <h3>Padrões do código</h3>
+        <ul>
+          <li>Nada de <code>using</code> dentro dos arquivos <code>.cs</code>: use <code>global using</code>.</li>
+          <li>Rotas da API usam versão, como <code>/v1</code>. O redirecionamento é a exceção.</li>
+          <li>Documente os endpoints com comentários XML e <code>ProducesResponseType</code>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
