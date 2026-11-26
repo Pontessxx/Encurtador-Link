@@ -18,16 +18,13 @@
           <li><code>ShortenAsync</code> valida a URL, gera o código com ID e Hashids e chama o repositório.</li>
           <li><code>ShortUrlRepository</code> tem os comandos para gravar e buscar links.</li>
           <li><code>AppDbContext</code> cria a conexão com o Cassandra, usando os valores do <code>DbSettings</code>.</li>
+          <li><code>IdBlockRepository</code> reserva os blocos de IDs na tabela <code>id_sequence</code>. Veja <a href="codigo-curto.html">código curto e ID</a>.</li>
           <li><code>AddInfra</code> é chamado no <code>Program.cs</code>.</li>
           <li>O redirecionamento com 302 foi criado, e a rota <code>GET /v1/list/{shortCode}</code> foi removida.</li>
           <li>Os erros esperados (400 e 404) usam o Result Pattern.</li>
         </ul>
-        <div class="note">A reserva de IDs ainda falta, então encurtar uma URL válida responde <strong>500</strong>. As duas rotas precisam do Cassandra no ar.</div>
-        <h3>1. Reservar os IDs</h3>
-        <ul class="checks">
-          <li>Implementar o <code>IdBlockRepository</code>. A tabela <code>id_sequence</code> e o registro inicial já estão no <code>db/01_tables.cql</code>. Veja <a href="codigo-curto.html">código curto e ID</a>.</li>
-        </ul>
-        <h3>2. Testar</h3>
+        <div class="note">O fluxo com o banco ainda não foi testado. As duas rotas precisam do Cassandra no ar.</div>
+        <h3>Testar</h3>
         <ul class="checks">
           <li>Testar gravação, busca, validação, IDs simultâneos e redirecionamento.</li>
         </ul>

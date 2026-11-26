@@ -26,7 +26,7 @@
           <tr><td><span class="status warn">400</span></td><td>Requisição ou URL inválida.</td></tr>
           <tr><td><span class="status bad">500</span></td><td>Erro inesperado, como falha no banco ou código repetido.</td></tr>
         </table>
-        <div class="note">A reserva de IDs ainda falta: por enquanto, uma URL válida responde 500. A rota também precisa do Cassandra no ar.</div>
+        <div class="note">A rota precisa do Cassandra no ar. Sem ele, responde 500.</div>
       </div>
       <div class="code">
         <div class="tabs"><button>cURL</button><button>JavaScript</button><button>C#</button></div>

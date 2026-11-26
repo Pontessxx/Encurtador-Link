@@ -5,7 +5,7 @@ API .NET 10 de encurtador de links, em camadas (WebApi, Application, Domain, Inf
 - `POST /v1/shorten`: cria um link curto.
 - `GET /{shortCode}`: redireciona (302) para a URL original.
 
-> Em desenvolvimento: falta a reserva de IDs, então encurtar uma URL válida responde 500. As duas rotas precisam do Cassandra no ar. Veja `docs/proximos.html`.
+> Em desenvolvimento: o fluxo com o banco ainda não foi testado. As duas rotas precisam do Cassandra no ar. Veja `docs/proximos.html`.
 
 A API precisa de `Hashids:Secret`. No Docker, preencha `HASHIDS_SECRET` no `.env`; rodando local, o `appsettings.Development.json` tem um valor de desenvolvimento.
 
