@@ -13,7 +13,8 @@
       <div class="text">
         <h2>Redirecionar</h2>
         <p class="route"><b class="verb get">GET</b> <code>/{shortCode}</code></p>
-        <p>Busca o código e manda o navegador para a URL original. A rota ainda será criada, e fica sem <code>/v1</code> para o link ser mais curto.</p>
+        <p>Busca o código e manda o navegador para a URL original. A rota fica sem <code>/v1</code> para o link ser mais curto e aceita só letras e números no código.</p>
+        <div class="note">A rota precisa do Cassandra no ar. Sem ele, responde 500.</div>
         <h3>Respostas</h3>
         <table>
           <tr><th>Status</th><th>Quando</th></tr>

@@ -4,29 +4,39 @@ public class UrlShortService : IUrlShortService
 {
     private readonly IShortUrl _shortUrlRepository;
 
-    public UrlShortService(IShortUrl shortUrlRepository)
+    private readonly IShortCodeGenerator _shortCodeGenerator;
+
+    public UrlShortService(IShortUrl shortUrlRepository, IShortCodeGenerator shortCodeGenerator)
     {
         _shortUrlRepository = shortUrlRepository;
+        _shortCodeGenerator = shortCodeGenerator;
     }
 
-    public async Task<UrlShortResponse> ShortenAsync(UrlShortRequest request)
+    public async Task<Result<UrlShortResponse>> ShortenAsync(UrlShortRequest request)
     {
         var longUrl = request.LongUrl?.Trim() ?? string.Empty;
 
-        if (!Uri.TryCreate(longUrl, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidUrlException("The provided URL is invalid. Use a full http or https URL.");
+        if (!Uri.TryCreate(longUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            return Result<UrlShortResponse>.Failure(UrlShortErrors.InvalidUrl);
 
-        // TODO: gerar o short code, criar o ShortUrl e persistir com _shortUrlRepository.AddAsync.
-        throw new NotImplementedException("Short code generation was removed.");
+        var shortCode = await _shortCodeGenerator.GenerateAsync();
+        var shortUrl = new ShortUrl(shortCode, longUrl, DateTime.UtcNow);
+
+        // Cada código vem de um ID único, então uma colisão é uma falha inesperada.
+        if (!await _shortUrlRepository.AddAsync(shortUrl))
+            throw new InvalidOperationException($"Short code '{shortCode}' already exists.");
+
+        return Result<UrlShortResponse>.Success(ToResponse(shortUrl));
     }
 
-    public async Task<UrlShortResponse> ResolveAsync(string shortCode)
+    public async Task<Result<UrlShortResponse>> ResolveAsync(string shortCode)
     {
-        var shortUrl = await _shortUrlRepository.GetByShortCodeAsync(shortCode)
-                       ?? throw new ShortUrlNotFoundException("Link not found.");
+        var shortUrl = await _shortUrlRepository.GetByShortCodeAsync(shortCode);
 
-        return ToResponse(shortUrl);
+        if (shortUrl is null)
+            return Result<UrlShortResponse>.Failure(UrlShortErrors.NotFound);
+
+        return Result<UrlShortResponse>.Success(ToResponse(shortUrl));
     }
 
     private static UrlShortResponse ToResponse(ShortUrl shortUrl) => new()

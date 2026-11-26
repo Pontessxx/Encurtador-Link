@@ -26,25 +26,10 @@ public class UrlShortController : ControllerBase
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Shorten([FromBody] UrlShortRequest request)
     {
-        var response = await _urlShortService.ShortenAsync(request);
-        return StatusCode(StatusCodes.Status201Created, response);
+        var result = await _urlShortService.ShortenAsync(request);
+        return result.IsSuccess
+            ? StatusCode(StatusCodes.Status201Created, result.Value)
+            : this.ToError(result.Error);
     }
 
-    /// <summary>
-    /// Gets the short link data for the given short code.
-    /// </summary>
-    /// <param name="shortCode">The short code.</param>
-    /// <returns>The short link data.</returns>
-    /// <response code="200">Short link found.</response>
-    /// <response code="404">Link not found.</response>
-    /// <response code="500">Unexpected error.</response>
-    [HttpGet("list/{shortCode}")]
-    [ProducesResponseType(typeof(UrlShortResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Resolve(string shortCode)
-    {
-        var response = await _urlShortService.ResolveAsync(shortCode);
-        return Ok(response);
-    }
 }

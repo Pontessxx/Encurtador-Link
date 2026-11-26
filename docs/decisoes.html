@@ -17,10 +17,11 @@
           <tr><td><strong>Redirecionar com 302</strong></td><td>Em geral, os acessos passam pela API. Facilita contar cliques e mudar o destino.</td><td>Mais leituras que com o cache de um 301.</td></tr>
           <tr><td><strong>Alta disponibilidade</strong> (meta; a solução atual não atende)</td><td>Se o sistema cair, os links param de funcionar.</td><td>Mais servidores e operação.</td></tr>
           <tr><td><strong>Base62 com Hashids</strong></td><td>Usa só letras e números e disfarça a sequência.</td><td>Precisa de ID único e de uma secret.</td></tr>
+          <tr><td><strong>Blocos de 1.000 IDs</strong></td><td>Evita ir ao banco a cada URL.</td><td>Ao reiniciar, os IDs não usados do bloco são perdidos. A reserva no banco ainda falta.</td></tr>
+          <tr><td><strong>Result Pattern</strong></td><td>As falhas esperadas aparecem no retorno do service.</td><td>Quem chama precisa conferir o resultado.</td></tr>
         </table>
         <h3>Falta decidir</h3>
         <ul>
-          <li>Se os blocos de IDs serão adotados.</li>
           <li>A meta de disponibilidade, como 99,9%.</li>
           <li>Os valores de X e Y.</li>
         </ul>

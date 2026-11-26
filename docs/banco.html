@@ -14,7 +14,7 @@
         <h2>Banco de dados</h2>
         <p>O projeto usa Cassandra. O motivo e as alternativas estão em <a href="cassandra-postgres.html">Cassandra ou PostgreSQL</a>.</p>
         <h3>Evite sobrescrever links</h3>
-        <p>Um <code>INSERT</code> comum sobrescreve uma chave que já existe. Use <code>IF NOT EXISTS</code> e confira se a gravação foi aplicada.</p>
+        <p>Um <code>INSERT</code> comum sobrescreve uma chave que já existe. Use <code>IF NOT EXISTS</code> e confira se a gravação foi aplicada. O <code>ShortUrlRepository</code> faz isso.</p>
         <p>O arquivo <code>db/01_tables.cql</code> usa uma única cópia dos dados. Isso serve só para desenvolvimento. O usuário padrão <code>cassandra</code>/<code>cassandra</code> também continua ativo.</p>
       </div>
       <div class="code">
@@ -22,11 +22,10 @@
 <pre><code>CREATE TABLE IF NOT EXISTS short_urls (
     short_code  text PRIMARY KEY,
     long_url    text,
-    is_custom   boolean,
     created_at  timestamp
 );</code></pre>
-<pre><code>INSERT INTO short_urls (short_code, long_url, is_custom, created_at)
-VALUES (?, ?, ?, ?)
+<pre><code>INSERT INTO short_urls (short_code, long_url, created_at)
+VALUES (?, ?, ?)
 IF NOT EXISTS;</code></pre>
       </div>
     </section>

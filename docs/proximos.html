@@ -12,29 +12,31 @@
     <section id="proximos">
       <div class="text">
         <h2>Próximos passos</h2>
-        <h3>1. Fazer compilar</h3>
-        <ul class="checks">
-          <li>Completar os tipos que faltam em <code>IShortUrl</code>.</li>
-          <li>Implementar os métodos no <code>ShortUrlRepository</code>.</li>
-          <li>Criar ou substituir <code>AppDbContext</code>, <code>ErrorResponse</code>, <code>InvalidUrlException</code>, <code>ShortUrlNotFoundException</code> e o que usa o namespace <code>Handlers</code>.</li>
+        <h3>Já feito</h3>
+        <ul>
+          <li>O projeto compila.</li>
+          <li><code>ShortenAsync</code> valida a URL, gera o código com ID e Hashids e chama o repositório.</li>
+          <li><code>ShortUrlRepository</code> tem os comandos para gravar e buscar links.</li>
+          <li><code>AppDbContext</code> cria a conexão com o Cassandra, usando os valores do <code>DbSettings</code>.</li>
+          <li><code>AddInfra</code> é chamado no <code>Program.cs</code>.</li>
+          <li>O redirecionamento com 302 foi criado, e a rota <code>GET /v1/list/{shortCode}</code> foi removida.</li>
+          <li>Os erros esperados (400 e 404) usam o Result Pattern.</li>
         </ul>
-        <h3>2. Conectar o banco</h3>
+        <div class="note">A reserva de IDs ainda falta, então encurtar uma URL válida responde <strong>500</strong>. As duas rotas precisam do Cassandra no ar.</div>
+        <h3>1. Reservar os IDs</h3>
         <ul class="checks">
-          <li>Usar um driver do Cassandra, como o <code>CassandraCSharpDriver</code>, no lugar do que é relacional ou do PostgreSQL.</li>
-          <li>Chamar <code>AddInfra</code> no <code>Program.cs</code>.</li>
+          <li>Implementar o <code>IdBlockRepository</code>. A tabela <code>id_sequence</code> e o registro inicial já estão no <code>db/01_tables.cql</code>. Veja <a href="codigo-curto.html">código curto e ID</a>.</li>
         </ul>
-        <h3>3. Criar as funções</h3>
+        <h3>2. Testar</h3>
         <ul class="checks">
-          <li>Gerar o ID, usar o Hashids e salvar em <code>ShortenAsync</code>.</li>
-          <li>Criar o redirecionamento com 302, aproveitando a busca por código.</li>
-          <li>Remover a rota <code>GET /v1/list/{shortCode}</code>.</li>
-          <li>Tratar os erros 400, 404 e 500.</li>
-          <li>Testar validação, IDs simultâneos e redirecionamento.</li>
+          <li>Testar gravação, busca, validação, IDs simultâneos e redirecionamento.</li>
         </ul>
         <h3>Padrões do código</h3>
         <ul>
           <li>Nada de <code>using</code> dentro dos arquivos <code>.cs</code>: use <code>global using</code>.</li>
           <li>Rotas da API usam versão, como <code>/v1</code>. O redirecionamento é a exceção.</li>
+          <li>Falhas esperadas retornam <code>Result</code>. Exceções ficam para falhas inesperadas.</li>
+          <li>Cada tipo fica no próprio arquivo, e o namespace acompanha a pasta.</li>
           <li>Documente os endpoints com comentários XML e <code>ProducesResponseType</code>.</li>
         </ul>
       </div>

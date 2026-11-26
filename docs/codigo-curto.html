@@ -59,16 +59,19 @@
       </div>
       <div class="code">
         <div class="tabs"><button>C#</button><button>Instalar</button><button>CQL do contador</button><button>Gerador de ID</button></div>
-<pre><code>// GlobalUsings.cs
+<pre><code>// Infra: GlobalUsings.cs
 global using HashidsNet;
 
-// no serviço
-// secretKey vem de Hashids:Secret
-var hashids = new Hashids(secretKey);
+// Infra: DependencyInjection.cs
+// secret vem de Hashids:Secret
+services.AddSingleton&lt;IHashids&gt;(new Hashids(secret));
 
-// id vem do bloco reservado
-string shortCode = hashids.EncodeLong(id);</code></pre>
-<pre><code>dotnet add src/Encurtador.Application package Hashids.net</code></pre>
+// Infra: ShortCodeGenerator.cs
+// implementa IShortCodeGenerator, da Application
+var id = await _idGenerator.NextAsync();
+return _hashids.EncodeLong(id);</code></pre>
+<pre><code># o pacote já está no projeto
+dotnet add src/Encurtador.Infra package Hashids.net</code></pre>
 <pre><code>CREATE TABLE IF NOT EXISTS id_sequence (
     name     text PRIMARY KEY,
     next_id  bigint
@@ -92,14 +95,14 @@ public class IdGenerator
 {
     private const int BlockSize = 1000;
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private readonly Func&lt;int, Task&lt;long&gt;&gt; _reserveBlock;
+    private readonly IIdBlockRepository _idBlockRepository;
     private long _next;
     private long _end;
 
-    // reserveBlock executa o CQL e devolve
+    // o repositório executa o CQL e devolve
     // o primeiro número do bloco reservado
-    public IdGenerator(Func&lt;int, Task&lt;long&gt;&gt; reserveBlock)
-        =&gt; _reserveBlock = reserveBlock;
+    public IdGenerator(IIdBlockRepository idBlockRepository)
+        =&gt; _idBlockRepository = idBlockRepository;
 
     public async Task&lt;long&gt; NextAsync()
     {
@@ -108,7 +111,7 @@ public class IdGenerator
         {
             if (_next == _end) // talão acabou
             {
-                _next = await _reserveBlock(BlockSize);
+                _next = await _idBlockRepository.ReserveBlockAsync(BlockSize);
                 _end = _next + BlockSize;
             }
             return _next++;

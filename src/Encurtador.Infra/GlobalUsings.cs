@@ -1,0 +1,11 @@
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using HashidsNet;
+global using Cassandra;
+global using Encurtador.Domain.Entities;
+global using Encurtador.Domain.Interfaces;
+global using Encurtador.Application.Interfaces;
+global using Encurtador.Infra.Context;
+global using Encurtador.Infra.Settings;
+global using Encurtador.Infra.Generators;
+global using Encurtador.Infra.Repositories;

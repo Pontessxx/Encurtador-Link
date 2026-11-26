@@ -1,14 +1,12 @@
 global using Encurtador.Application;
-global using Encurtador.Application.Exceptions;
+global using Encurtador.Application.Common;
+global using Encurtador.Application.Enums;
+global using Encurtador.Infra;
 global using Encurtador.Application.Models;
 global using Encurtador.Application.Services;
 global using Encurtador.WebApi.Extensions;
-global using Encurtador.WebApi.Filters;
-global using Encurtador.WebApi.Handlers;
 global using Asp.Versioning;
 global using Microsoft.OpenApi;
-global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Diagnostics;
 global using Microsoft.AspNetCore.Mvc;
-global using Swashbuckle.AspNetCore.SwaggerGen;
 global using System.Reflection;

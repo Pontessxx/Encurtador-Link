@@ -22,11 +22,13 @@ builder.Services
 builder.Services.AddOpenApiConfiguration();
 builder.Services.AddFrontendCorsConfig(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddInfra(builder.Configuration);
+builder.Services.AddProblemDetails();
 
 
 var app = builder.Build();
 
-app.UseExceptionHandler(_ => { });
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
@@ -35,7 +37,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
-app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
