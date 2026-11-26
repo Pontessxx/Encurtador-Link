@@ -26,7 +26,7 @@ jobs:
 
       - name: Procurar arquivos .env nos commits
         run: |
-          found=$(git log --pretty=format: --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$' | sort -u || true)
+          found=$(git log --all -m --pretty=format: --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$' | sort -u || true)
           if [ -n "$found" ]; then
             echo "::error title=Arquivo .env no repositório::Troque as chaves expostas. Arquivos: $(echo $found)"
             {
@@ -39,17 +39,58 @@ jobs:
           fi
 
       - name: Procurar chaves e senhas com Gitleaks
+        # Roda mesmo se o passo anterior falhar, para o relatório sair completo.
+        if: ${{ !cancelled() }}
         # --redact impede que o valor da chave apareça no log.
         run: |
-          if ! docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git /repo --redact --verbose --no-banner; then
-            echo "::error title=Gitleaks falhou::Possível chave ou senha exposta. Confira o log deste passo."
-            {
-              echo "## :rotating_light: O Gitleaks falhou"
-              echo "Veja no log o arquivo, a linha e o commit. Se for um vazamento real, troque a chave."
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          image=ghcr.io/gitleaks/gitleaks:v8.30.1
+          failed=0
+          report=""
+
+          check() {
+            if [ "$2" -eq 0 ]; then
+              report+="| $1 | :white_check_mark: Nada encontrado |"$'\n'
+            else
+              report+="| $1 | :rotating_light: Falhou |"$'\n'
+              echo "::error title=Gitleaks: $1::Possível chave ou senha exposta, ou erro na verificação. Confira o log."
+              failed=1
+            fi
+          }
+
+          echo "::group::Histórico: alterações de todos os commits"
+          status=0
+          docker run --rm -v "$PWD:/repo:ro" "$image" \
+            git /repo --log-opts="--all --full-history -m" --redact --verbose --no-banner || status=$?
+          echo "::endgroup::"
+          check "Histórico de commits" "$status"
+
+          echo "::group::Código atual: todos os arquivos"
+          status=0
+          docker run --rm -v "$PWD:/repo:ro" "$image" \
+            dir /repo --redact --verbose --no-banner || status=$?
+          echo "::endgroup::"
+          check "Arquivos atuais" "$status"
+
+          echo "::group::Mensagens de commit"
+          status=0
+          git log --all --format='commit %H%n%B' | docker run --rm -i "$image" \
+            stdin --redact --verbose --no-banner || status=$?
+          echo "::endgroup::"
+          check "Mensagens de commit" "$status"
+
+          {
+            echo "## Vazamento de chaves"
+            echo
+            echo "| Verificação | Resultado |"
+            echo "|---|---|"
+            printf '%s' "$report"
+            if [ "$failed" -ne 0 ]; then
+              echo
+              echo "Veja no log o que foi encontrado. Se for um vazamento real, troque a chave."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$failed"
 
   build-test:
     name: Build e testes
@@ -74,6 +115,32 @@ jobs:
           --collect:"XPlat Code Coverage"
           --results-directory TestResults
 
+      # Junta os relatórios dos projetos de teste e mostra a % no resumo da execução.
+      - name: Resumo da cobertura
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.1 --tool-path .tools
+          .tools/reportgenerator \
+            "-reports:TestResults/**/coverage.cobertura.xml" \
+            "-targetdir:TestResults/report" \
+            "-reporttypes:TextSummary" \
+            "-filefilters:-*.g.cs;-*.generated.cs"
+          {
+            echo "## Cobertura de testes"
+            echo
+            echo "| Projeto | Linhas cobertas |"
+            echo "|---|---:|"
+            tr -d '\r' < TestResults/report/Summary.txt | awk '
+              /^Encurtador\./ { print "| " $1 " | " $2 " |" }
+              /^ *Line coverage:/ { total = $3 }
+              /^ *Branch coverage:/ { branch = $3 }
+              END {
+                print "| **Total** | **" total "** |"
+                print ""
+                print "Cobertura de branches (total): **" branch "**"
+              }'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Publicar resultados e cobertura
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -86,26 +153,23 @@ jobs:
     name: Publicar imagem Docker
     runs-on: ubuntu-latest
     needs: [security, build-test]
-    permissions:
-      contents: read
-      packages: write
+    env:
+      # Repositório no Docker Hub. O usuário vem do secret DOCKER_USERNAME.
+      IMAGE: ${{ secrets.DOCKER_USERNAME }}/encurtador-link
     steps:
       - uses: actions/checkout@v7
 
-      # O nome da imagem precisa ser todo em minúsculas.
-      - name: Definir versão e nome da imagem
+      - name: Definir versão
         id: meta
-        run: |
-          echo "version=${GITHUB_REF_NAME#release/}" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+        run: echo "version=${GITHUB_REF_NAME#release/}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
+      # Sem "registry", o login é feito no Docker Hub.
       - uses: docker/login-action@v4
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
 
       - uses: docker/build-push-action@v7
         with:
@@ -113,8 +177,8 @@ jobs:
           push: true
           build-args: DOCKER_IMAGE_VERSION=${{ steps.meta.outputs.version }}
           tags: |
-            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
-            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}-${{ github.sha }}
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
